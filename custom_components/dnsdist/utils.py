@@ -218,24 +218,26 @@ def build_device_info(coordinator: DataUpdateCoordinator[Any], is_group: bool) -
         is_group: Whether this is a group coordinator.
 
     Returns:
-        DeviceInfo dictionary for Home Assistant.
+        DeviceInfo for Home Assistant.
     """
     name = getattr(coordinator, "_name", "dnsdist")
     identifier = device_identifier(name, is_group)
 
-    info: DeviceInfo = DeviceInfo(
+    # Passed to the constructor: DeviceInfo is a dataclass from Home Assistant
+    # 2026.11 and item assignment is deprecated from 2026.12
+    configuration_url: str | None = None
+    if not is_group and hasattr(coordinator, "_host"):
+        proto = "https" if getattr(coordinator, "_use_https", False) else "http"
+        configuration_url = f"{proto}://{coordinator._host}:{coordinator._port}"
+
+    return DeviceInfo(
         identifiers={(DOMAIN, identifier)},
         name=name,
         manufacturer="PowerDNS",
         model="dnsdist Group" if is_group else "dnsdist Host",
         entry_type=None,
+        configuration_url=configuration_url,
     )
-
-    if not is_group and hasattr(coordinator, "_host"):
-        proto = "https" if getattr(coordinator, "_use_https", False) else "http"
-        info["configuration_url"] = f"{proto}://{coordinator._host}:{coordinator._port}"
-
-    return info
 
 
 def split_dynamic_unique_id(unique_id: str, entry_id: str) -> tuple[str | None, str]:

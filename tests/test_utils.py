@@ -29,6 +29,7 @@ from types import SimpleNamespace
 
 from custom_components.dnsdist.const import CONF_IS_GROUP, CONF_MEMBERS
 from custom_components.dnsdist.utils import (
+    build_device_info,
     coerce_int,
     compute_window_total,
     is_group_entry,
@@ -182,3 +183,26 @@ class TestComputeWindowTotal:
         history = [(0.0, 0)]
         # 24 hour window
         assert compute_window_total(history, 86400.0, 86400, 1000) == 1000
+
+
+class TestBuildDeviceInfo:
+    """Tests for build_device_info function."""
+
+    def test_host_http(self):
+        coord = SimpleNamespace(_name="dns1", _host="10.0.0.1", _port=8083, _use_https=False)
+        info = build_device_info(coord, False)
+        assert info.get("identifiers") == {("dnsdist", "host:dns1")}
+        assert info.get("model") == "dnsdist Host"
+        assert info.get("configuration_url") == "http://10.0.0.1:8083"
+
+    def test_host_https(self):
+        coord = SimpleNamespace(_name="dns1", _host="dns.example", _port=443, _use_https=True)
+        info = build_device_info(coord, False)
+        assert info.get("configuration_url") == "https://dns.example:443"
+
+    def test_group_has_no_url(self):
+        coord = SimpleNamespace(_name="all")
+        info = build_device_info(coord, True)
+        assert info.get("identifiers") == {("dnsdist", "group:all")}
+        assert info.get("model") == "dnsdist Group"
+        assert info.get("configuration_url") is None
