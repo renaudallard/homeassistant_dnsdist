@@ -4,7 +4,7 @@
 
 # PowerDNS **dnsdist** — Home Assistant Integration
 
-[![Release](https://img.shields.io/badge/version-1.5.4-blue.svg)](#changelog)
+[![Release](https://img.shields.io/badge/version-2026.12.0-blue.svg)](#changelog)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.10%2B-41BDF5)](https://www.home-assistant.io/)
 [![dnsdist](https://img.shields.io/badge/dnsdist-2.x-ff6f00)](https://dnsdist.org)
 [![Validate HACS](https://github.com/renaudallard/homeassistant_dnsdist/actions/workflows/hacs-validation.yml/badge.svg)](https://github.com/renaudallard/homeassistant_dnsdist/actions/workflows/hacs-validation.yml)
@@ -24,7 +24,7 @@ Monitor every proxy, surface aggregated insights, and clear caches over the REST
 |---|---|
 | **Integration type** | Hub (per-host and per-group devices) |
 | **Domain** | `dnsdist` |
-| **Current version** | **1.5.4** |
+| **Current version** | **2026.12.0** |
 | **Home Assistant** | **2025.10+** |
 | **dnsdist** | **2.x** |
 | **License** | [BSD 2-Clause](LICENSE) |
@@ -191,7 +191,7 @@ The integration includes a custom Lovelace card that is automatically registered
 
 ### Manual resource registration
 
-If needed, go to **Settings > Dashboards > Resources** and add `/dnsdist_static/dnsdist-card.js?v=1.5.4` as a JavaScript Module.
+If needed, go to **Settings > Dashboards > Resources** and add `/dnsdist_static/dnsdist-card.js?v=2026.12.0` as a JavaScript Module.
 
 ### Usage
 
@@ -298,6 +298,13 @@ custom_components/dnsdist/
 ---
 
 ## Changelog
+
+### 2026.12.0
+- Switch to calendar versioning, as Home Assistant does. HACS and the Marketplace order 2026.12.0 above 1.5.7
+- Pass the device's configuration URL when the device info is built. Home Assistant 2026.12 logs a deprecation warning for setting it afterwards, and 2027.12 will refuse it
+
+### 1.5.7
+- Install from the release zip in HACS and the Marketplace. Releases carry `dnsdist.zip` with the integration's files at its root, instead of the archive of the whole tag, which the Marketplace of Home Assistant 2026.11 refuses above 100 MiB
 
 ### 1.5.6
 - Report nothing rather than zero when a host cannot be reached on its first poll. After a Home Assistant restart, or an entry reload, there is no last reading to carry forward, so a host that was down published zeros. A counter falling to zero reads as a meter reset, and once the host answered again the long term statistics counted its whole lifetime a second time. The counters now read unknown until the first answer, which the statistics skip
